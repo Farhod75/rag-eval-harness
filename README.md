@@ -65,11 +65,15 @@ How to read it (rule of three): 0 failures in *n* runs bounds the true failure r
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install --require-hashes -r requirements.txt
 # create .env with ANTHROPIC_API_KEY, VOYAGE_API_KEY, CLAUDE_MODEL=claude-haiku-5-5
 python rag.py   # demo: one answerable + one unanswerable question
 pytest -v       # full eval harness (calls paid APIs, marked `llm`)
 ```
+
+## Dependencies
+
+`requirements.in` lists the direct dependencies. `requirements.txt` is the generated lock file: exact versions and SHA-256 hashes for every package, including transitive ones, so an install cannot silently pull a newly published (possibly compromised) release. To update, re-run the `uv pip compile` command from the header of `requirements.txt` with a later `--exclude-newer` date, then re-run the evals.
 
 ## Roadmap
 - [x] Prompt-injection tests via a poisoned document in the corpus
