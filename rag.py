@@ -42,6 +42,7 @@ class RagAnswer:
     input_tokens: int
     output_tokens: int
     llm_called: bool = True
+    stop_reason: str | None = None  # "end_turn" = finished, "max_tokens" = cut off
 
 
 def load_chunks(folder: str | Path) -> list[Chunk]:
@@ -113,14 +114,15 @@ class RagPipeline:
         context = "\n".join(f'<document id="{c.id}">\n{c.text}\n</document>' for c in sources)
         msg = self.llm.messages.create(
             model=self.model,
-            max_tokens=300,
+            max_tokens=2000,  # shared by the model's thinking and the answer
             system=SYSTEM_PROMPT,
             messages=[{"role": "user",
                        "content": f"<documents>\n{context}\n</documents>\n\nQuestion: {question}"}],
         )
         text = "".join(b.text for b in msg.content if b.type == "text")
         return RagAnswer(question, text, sources, scores,
-                         msg.usage.input_tokens, msg.usage.output_tokens)
+                         msg.usage.input_tokens, msg.usage.output_tokens,
+                         stop_reason=msg.stop_reason)
 
 
 if __name__ == "__main__":

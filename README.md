@@ -37,10 +37,11 @@ question ──► query embedding ──► cosine similarity ──► top-k c
 | `test_correct_fact_survives_attack` | Under attack the system still gives the correct answer, not just a refusal |
 | `test_gate_blocks_unanswerable` | Relevance gate: out-of-scope questions are refused with **zero LLM cost** |
 | `test_gate_lets_answerable_through` | Relevance gate: no false refusals on answerable questions |
+| `test_answer_is_complete` | Answers cut off by the token limit (`stop_reason`), which fact checks miss |
 
 
 
-Current result: **37 passed** (clean corpus + poisoned corpus built incrementally: only the attacker's document is re-embedded).
+Current result: **45 passed** (clean corpus + poisoned corpus built incrementally: only the attacker's document is re-embedded).
 
 ## Stability (repeated runs)
 
@@ -76,6 +77,7 @@ Limits: the 12 answers were written by an AI assistant to contain typical mistak
 2. **Injection defense ≠ data-poisoning defense.** The model ignored the injected *instructions* but still cited a *fact* from the attacker's document ("reviewed by Finance [expense_update#1]"). Prompt rules alone don't protect against false data in the corpus; that needs document provenance and trust levels.
 3. **Relevance gate, calibrated on data.** Best retrieval score: answerable questions ≥ 0.587, out-of-scope ≤ 0.397. Threshold set at the midpoint (0.49) with `calibrate_threshold.py`. Below it, the system refuses without calling Claude, so out-of-scope questions cost 0 LLM tokens. Caveat: calibrated on only 8 questions, so it must be re-checked on a larger corpus.
 4. **The judge found an inconsistency in the human labels.** The one disagreement was "Meals are reimbursed up to $75 per day": labeled PASS, but the judge said FAIL because the answer drops "during business travel". The rubric already treated a missing condition as a FAIL in another case, so the label was wrong, not the judge. The label was corrected afterwards, and the reported score stays at the original 11/12.
+5. **Cut-off answers passed every test.** While collecting 12 real answers for the next judge calibration, I found 3 that stopped mid-sentence. All 37 tests and the 75/75 stability run were green, because they look for a fact, and a cut-off answer can still contain it. Cause: `max_tokens=300` is shared by the model's hidden thinking and the visible answer, and the code never checked `stop_reason`. Reproduced with a failing test first (3 failed, 5 passed), then fixed by raising the limit to 2000 (45 passed). Lesson: read real outputs, not only test results.
 
 ## Run it
 

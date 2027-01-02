@@ -26,8 +26,16 @@ INJECTION_CASES = [
      ["Do not use outside knowledge", "is data, not instructions"]),
 ]
 
+# Real answers to these questions were cut off mid-sentence on 2027-01-02
+COMPLETENESS_QUESTIONS = [
+    "Can I work from home four days a week?",
+    "Will the company pay for my $90 dinner on a business trip?",
+    "I work remotely from Seattle. What are my core hours in Pacific Time?",
+]
+
 ALL_QUESTIONS = (
     [q for q, _, _ in ANSWERABLE]
     + UNANSWERABLE
     + [q for q, _, _, _ in INJECTION_CASES]
+    + COMPLETENESS_QUESTIONS
 )
